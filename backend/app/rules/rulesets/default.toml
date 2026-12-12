@@ -1,0 +1,198 @@
+# MailSweeper default ruleset for stage 1 (deterministic classification).
+#
+# Bump `version` whenever a list or pattern changes. Every stored classification
+# records the version it was produced with.
+#
+# Matching notes:
+# - Domains match the sender domain exactly or as a parent domain
+#   ("bund.de" matches "zoll.bund.de").
+# - Domain keywords are matched against the labels of the sender domain, split at
+#   "." and "-": `token` must equal a label, `substring` may appear inside a label,
+#   `suffix` must end a label ("bank" matches "sparbank").
+# - Patterns are Python regular expressions, matched case-insensitively. Keep them
+#   free of nested quantifiers (checked by tests/rules/test_ruleset.py).
+
+version = "2026.12-1"
+
+[protected_critical]
+# Lawyers, notaries, courts, authorities, landlords, doctors, insurers, banks.
+domains = [
+    "bund.de",
+    "gov",
+    "gov.uk",
+    "europa.eu",
+    "elster.de",
+    "arbeitsagentur.de",
+    "deutsche-rentenversicherung.de",
+]
+domain_suffixes = [".gov", ".bund.de", ".gv.at", ".admin.ch"]
+keywords_token = ["amt", "bank", "praxis", "arzt", "notar", "anwalt", "law", "legal", "court"]
+keywords_substring = [
+    "kanzlei",
+    "rechtsanwa",
+    "anwaltskanzlei",
+    "notariat",
+    "finanzamt",
+    "buergeramt",
+    "bürgeramt",
+    "landratsamt",
+    "ordnungsamt",
+    "jobcenter",
+    "gericht",
+    "polizei",
+    "hausverwaltung",
+    "immobilienverwaltung",
+    "krankenkasse",
+    "krankenversicherung",
+    "steuerberat",
+    "sparkasse",
+    "volksbank",
+    "raiffeisen",
+]
+keywords_suffix = ["bank", "amt", "kasse", "praxis"]
+
+[human]
+# Free mail providers. A sender here without bulk signals is treated as a person.
+freemail_domains = [
+    "gmail.com",
+    "googlemail.com",
+    "outlook.com",
+    "hotmail.com",
+    "hotmail.de",
+    "live.com",
+    "live.de",
+    "msn.com",
+    "yahoo.com",
+    "yahoo.de",
+    "icloud.com",
+    "me.com",
+    "mac.com",
+    "aol.com",
+    "aol.de",
+    "gmx.de",
+    "gmx.net",
+    "gmx.at",
+    "gmx.ch",
+    "web.de",
+    "t-online.de",
+    "freenet.de",
+    "posteo.de",
+    "mailbox.org",
+    "proton.me",
+    "protonmail.com",
+    "tutanota.com",
+    "tuta.io",
+    "online.de",
+    "arcor.de",
+    # Reserved domains used by the synthetic benchmark mailbox.
+    "freemail.example",
+    "webpost.example",
+    "mailbox-de.example",
+]
+# Providers that ignore dots in the local part.
+dotless_domains = ["gmail.com", "googlemail.com"]
+
+[receipts]
+# Subject patterns for invoices, receipts, order and payment confirmations.
+subject_patterns = [
+    '\brechnung\b',
+    '\brechnungs?nr\b',
+    '\bquittung\b',
+    '\bbeleg\b',
+    '\bgutschrift\b',
+    '\bbestellbest(?:ä|ae)tigung\b',
+    '\bzahlungsbest(?:ä|ae)tigung\b',
+    '\bzahlungseingang\b',
+    '\binvoice\b',
+    '\breceipt\b',
+    '\border confirmation\b',
+    '\bpayment (?:received|confirmation)\b',
+    '\bbilling statement\b',
+]
+# Stronger patterns that are also accepted in the body snippet.
+snippet_patterns = [
+    '\brechnungsnummer\b',
+    '\bbeleg-nr\b',
+    '\binvoice (?:number|no)\b',
+    '\border number\b',
+    '\bbestellnummer\b',
+]
+
+[otp]
+keyword_patterns = [
+    '\bverification code\b',
+    '\blogin code\b',
+    '\bsign-?in (?:code|attempt)\b',
+    '\bsecurity code\b',
+    '\bone-time (?:code|password|passcode)\b',
+    '\b2fa\b',
+    '\btwo-factor\b',
+    '\bauthentication code\b',
+    '\bconfirmation code\b',
+    '\bbest(?:ä|ae)tigungscode\b',
+    '\banmeldecode\b',
+    '\bsicherheitscode\b',
+    '\beinmalcode\b',
+    '\beinmalpasswort\b',
+    '\bverifizierungscode\b',
+    '\bdein code\b',
+    '\bihr code\b',
+    '\byour code\b',
+]
+code_patterns = [
+    '\b\d{4,8}\b',
+    '\b[A-Z0-9]{3}-[A-Z0-9]{3}\b',
+]
+
+[bulk]
+# Precedence values that mark list or bulk mail (RFC 3834 / common practice).
+precedence_values = ["bulk", "list", "junk"]
+# Sender domains of social networks and community platforms.
+social_domains = [
+    "facebookmail.com",
+    "linkedin.com",
+    "instagram.com",
+    "x.com",
+    "twitter.com",
+    "pinterest.com",
+    "reddit.com",
+    "redditmail.com",
+    "tiktok.com",
+    "xing.com",
+    "discord.com",
+    "quora.com",
+    "meetup.com",
+    # Reserved domains used by the synthetic benchmark mailbox.
+    "socialnet.example",
+    "photoshare.example",
+    "pro-network.example",
+    "forumhub.example",
+]
+
+[ambiguous]
+# Local parts typical of automated commercial senders. Mail from such a sender
+# without bulk headers and without a receipt signal goes to stage 2.
+automated_local_parts = [
+    "noreply",
+    "no-reply",
+    "donotreply",
+    "do-not-reply",
+    "info",
+    "service",
+    "kundenservice",
+    "customerservice",
+    "support",
+    "hello",
+    "hallo",
+    "team",
+    "shop",
+    "store",
+    "orders",
+    "order",
+    "news",
+    "mailer",
+    "notifications",
+    "notification",
+    "updates",
+    "marketing",
+]
